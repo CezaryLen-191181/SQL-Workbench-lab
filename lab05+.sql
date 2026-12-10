@@ -122,8 +122,74 @@ select * from CLIENT where CLIENT_ID not in
 
 select u.UNIT_NAME from INVENTORY i right join UOM u on i.UNIT_ID = u.UNIT_ID where i.UNIT_ID is null;
 
-select ROUND(avg(SELL_PRICE - PURCHASE_PRICE),2) as roznica, PRODUCT_NAME from PRODUCT natural join ORDER_POSITION 
+select ROUND(avg(SELL_PRICE - PURCHASE_PRICE),2) as roznica, PRODUCT_NAME from PRODUCT 
+natural join ORDER_POSITION 
 group by PRODUCT_ID, PRODUCT_NAME order by roznica desc;
 
 -- zadanie 7.2
-select distinct(DEPARTMENT_NAME) from DEPARTMENT natural join EMPLOYEE where EMPLOYEE_NAME in (select EMPLOYEE_ID from `ORDER`);
+select distinct(DEPARTMENT_NAME) from DEPARTMENT natural join EMPLOYEE 
+where EMPLOYEE_NAME in (select EMPLOYEE_ID from `ORDER`);
+
+select SELL_PRICE, DEPARTMENT_NAME from DEPARTMENT natural join ORDER_POSITION;
+
+-- ~~~~~~~~~~~~~~ LAB 08 ~~~~~~~~~~~~~~~~
+
+use company_2025;
+
+-- zadanie 8.1
+
+select
+	c.FULL_NAME,
+    ca.STREET,
+    char_length(ca.STREET),
+    left(ca.STREET, 5)
+from CLIENT c natural join CLIENT_ADDRESS ca;
+
+select 
+	c.SHORT_NAME, 
+    a.ADDRESS_TYPE_NAME 
+from CLIENT c 
+left join CLIENT_ADDRESS ca on c.CLIENT_ID = ca.CLIENT_ID
+left join ADDRESS_TYPE a on ca.ADDRESS_TYPE = a.ADDRESS_TYPE_ID;
+
+select
+	p.PRODUCT_NAME, 
+    cat.CATEGORY_NAME,
+    left(p.PRODUCT_NAME, 3)
+from PRODUCT p NATURAL join CATEGORY cat;
+
+select
+	distinct(p.PRODUCT_NAME),
+    p.DESCRIPTION
+from PRODUCT p inner join ORDER_POSITION op on p.PRODUCT_ID = op.PRODUCT_ID;
+
+-- zadanie 8.2
+
+select 
+	c.SHORT_NAME,
+    concat(o.ORDER_NUMBER, ' | ', o.ORDER_DATE) as 'numer i data',
+    datediff(current_date, o.ORDER_DATE) as dni
+from CLIENT c inner join  `ORDER` o on c.CLIENT_ID = o.ORDER_ID;
+
+select
+	o.ORDER_NUMBER,
+    date_add(o.ORDER_DATE, INTERVAL 14 DAY)
+from `ORDER` o inner join ORDER_STATUS os on o.ORDER_STATUS = os.STATUS_ID
+where os.STATUS_NAME not in ('Zwrocone', 'Zamkniete');
+    
+select
+	e.FIRST_NAME,
+    e.LAST_NAME,
+    e.DATE_OF_EMPLOYMENT,
+    dayname(e.DATE_OF_EMPLOYMENT),
+    d.DEPARTMENT_NAME
+from EMPLOYEE e left join DEPARTMENT d on e.DEPARTMENT_ID = d.DEPARTMENT_ID;
+
+select
+	c.FULL_NAME,
+    datediff(max(o.ORDER_DATE), min(o.ORDER_DATE)) as 'roznica dni'
+from CLIENT c left join `ORDER` o on c.CLIENT_ID = o.CLIENT_ID
+group by c.CLIENT_ID, c.FULL_NAME;
+
+
+-- do dokonczenia zad 3 lab 08  i lab 07 od zad 2
