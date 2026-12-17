@@ -189,7 +189,62 @@ select
 	c.FULL_NAME,
     datediff(max(o.ORDER_DATE), min(o.ORDER_DATE)) as 'roznica dni'
 from CLIENT c left join `ORDER` o on c.CLIENT_ID = o.CLIENT_ID
-group by c.CLIENT_ID, c.FULL_NAME;
+group by c.FULL_NAME;
+
+-- zadanie 8.3
+
+select
+	c.SHORT_NAME,
+    group_concat(concat(ca.STREET, ' ',ca.POSTAL_CODE,' ', ca.CITY) separator ',    ') as adresy
+from CLIENT c left join CLIENT_ADDRESS ca on c.CLIENT_ID = ca.CLIENT_ID
+group by c.SHORT_NAME;
+
+select distinct
+	concat(ca.CITY, ', ',left(ca.POSTAL_CODE, 2)) as miastokod
+from CLIENT_ADDRESS ca
+order by miastokod;
+
+-- ~~~~~~~~~~~~~~ LAB 09 ~~~~~~~~~~~~~~~~
+
+use company_2025;
+
+-- zadanie 9.1
+
+select
+    dense_rank() over(
+		order by pensja desc),
+	FIRST_NAME,
+    LAST_NAME,
+    pensja
+from EMPLOYEE;
+
+-- zadanie 9.2
+
+select     
+    SUM(pensja) OVER () AS calkowita_suma_pensji
+from EMPLOYEE;
+
+-- zadanie 9.3
+
+select
+	e.LAST_NAME,
+    p.PRODUCT_NAME,
+    SUM(op.AMOUNT * op.SELL_PRICE) OVER (PARTITION BY EMPLOYEE_ID, SELL_PRICE) as suma,
+    dense_rank() over( order by op.AMOUNT * op.SELL_PRICE desc) as ranking,
+    concat(op.AMOUNT,'  -  ',op.SELL_PRICE) as ilosc_cena
+from EMPLOYEE e left join `ORDER` o on e.EMPLOYEE_NAME = o.EMPLOYEE_ID 
+natural join ORDER_POSITION op natural join PRODUCT p;
+
+-- zadanie 9.4
+
+select
+	op.POSITION_ID,
+    e.LAST_NAME, 
+    p.PRODUCT_NAME,
+	
+from ORDER_POSITION op natural join `ORDER` natural join EMPLOYEE e natural join PRODUCT p
+
+
 
 
 -- do dokonczenia zad 3 lab 08  i lab 07 od zad 2
